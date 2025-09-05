@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgot Password - Sree Venkateswara Vegetables</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="register-container">
+        <div class="shop-title">
+            <i class="fas fa-leaf"></i>
+            Sree Venkateswara Vegetables
+            <i class="fas fa-leaf"></i>
+        </div>
+        
+        <h2><i class="fas fa-key"></i> Forgot Password</h2>
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash {% if 'not found' in message or 'Invalid' in message %}flash-error{% else %}flash-success{% endif %}">
+                        <i class="fas {% if 'not found' in message or 'Invalid' in message %}fa-exclamation-circle error-icon{% else %}fa-check-circle success-icon{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin-bottom: 25px; text-align: center;">
+            <i class="fas fa-info-circle" style="color: #1976d2; font-size: 2rem; margin-bottom: 15px;"></i>
+            <p style="color: #1565c0; margin: 0; line-height: 1.6;">
+                Enter your username below. We'll help you reset your password by contacting the shop owner.
+            </p>
+        </div>
+
+        <form method="POST" id="forgotForm">
+            <div class="form-group">
+                <input type="text" name="username" placeholder="Enter your username" required minlength="3">
+            </div>
+            
+            <button type="submit">
+                <i class="fas fa-paper-plane"></i>
+                Submit Request
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 25px;">
+            <a href="{{ url_for('login') }}">
+                <i class="fas fa-arrow-left"></i>
+                Back to Login
+            </a>
+        </div>
+
+        <div style="background: #fff3e0; padding: 20px; border-radius: 8px; margin-top: 25px;">
+            <h4 style="color: #f57c00; margin-bottom: 15px;">
+                <i class="fas fa-store"></i> Contact Information
+            </h4>
+            <p style="color: #ef6c00; margin: 5px 0;">
+                <i class="fas fa-phone"></i> 
+                For immediate assistance, please visit our shop directly
+            </p>
+            <p style="color: #ef6c00; margin: 5px 0;">
+                <i class="fas fa-map-marker-alt"></i> 
+                Sree Venkateswara Vegetables Store
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('forgotForm');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            
+            form.addEventListener('submit', function(e) {
+                const username = form.querySelector('input[name="username"]').value.trim();
+                
+                if (!username) {
+                    e.preventDefault();
+                    alert('Please enter your username.');
+                    return;
+                }
+                
+                // Show loading state
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                submitBtn.disabled = true;
+            });
+        });
+    </script>
+</body>
+</html>

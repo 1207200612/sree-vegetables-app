@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sree Venkateswara Vegetables</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="login-container">
+        <!-- Logo Header -->
+        <div class="logo-header">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Sree Venkateswara Vegetables Logo" class="logo-image">
+        </div>
+        
+        <div class="shop-title shop-title-with-logo">
+            Sree Venkateswara Vegetables
+            <div style="font-size: 0.9rem; color: #666; font-weight: normal;">
+                <i class="fas fa-leaf"></i> Fresh Vegetables, Digital Convenience <i class="fas fa-leaf"></i>
+            </div>
+        </div>
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash flash-error">
+                        <i class="fas fa-exclamation-circle error-icon"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Customer Login Form -->
+        <h2><i class="fas fa-user"></i> Customer Login</h2>
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <input type="text" name="username" placeholder="Enter your username" required>
+            </div>
+            <div class="form-group">
+                <input type="password" name="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit">
+                <i class="fas fa-sign-in-alt"></i>
+                Login to Dashboard
+            </button>
+        </form>
+
+        <div class="login-links">
+            <a href="{{ url_for('register') }}">
+                <i class="fas fa-user-plus"></i>
+                Create New Account
+            </a>
+            |
+            <a href="{{ url_for('forgot') }}">
+                <i class="fas fa-key"></i>
+                Forgot Password?
+            </a>
+        </div>
+
+        <!-- Owner Portal Separator -->
+        <div class="owner-portal-separator">
+            <span>Owner Portal</span>
+        </div>
+
+        <!-- Owner Login Form -->
+        <h3><i class="fas fa-crown"></i> Shop Owner Access</h3>
+        <form action="{{ url_for('owner_login') }}" method="POST">
+            <div class="form-group">
+                <input type="text" name="username" placeholder="Owner Username" required>
+            </div>
+            <div class="form-group">
+                <input type="password" name="password" placeholder="Owner Password" required>
+            </div>
+            <button type="submit" class="btn-secondary">
+                <i class="fas fa-shield-alt"></i>
+                Owner Login
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // Simple form validation
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                const inputs = form.querySelectorAll('input[required]');
+                let isValid = true;
+                
+                inputs.forEach(input => {
+                    if (!input.value.trim()) {
+                        input.style.borderColor = '#dc3545';
+                        isValid = false;
+                    } else {
+                        input.style.borderColor = '#e1e5e9';
+                    }
+                });
+                
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('Please fill in all required fields.');
+                }
+            });
+        });
+
+        // Logo fallback if image doesn't exist
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoImg = document.querySelector('.logo-image');
+            if (logoImg) {
+                logoImg.onerror = function() {
+                    this.style.display = 'none';
+                    // Create a fallback with the shop name
+                    const fallback = document.createElement('div');
+                    fallback.style.cssText = `
+                        width: 120px; height: 120px; 
+                        background: linear-gradient(45deg, #4CAF50, #45a049);
+                        border-radius: 50%; 
+                        display: flex; align-items: center; justify-content: center;
+                        color: white; font-weight: bold; font-size: 14px; text-align: center;
+                        margin: 0 auto 10px auto;
+                        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                    `;
+                    fallback.innerHTML = 'SREE<br>VENKATESWARA<br>VEGETABLES';
+                    this.parentNode.insertBefore(fallback, this);
+                };
+            }
+        });
+    </script>
+</body>
+</html>

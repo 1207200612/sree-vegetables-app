@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sree Venkateswara Vegetables</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header with Logo -->
+        <div class="header-with-logo">
+            <div class="header-title">
+                <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Sree Venkateswara Vegetables" class="logo-small">
+                <div>
+                    <h1>Sree Venkateswara Vegetables</h1>
+                    <p style="margin: 0; color: #6c757d; font-size: 0.9rem;">
+                        <i class="fas fa-leaf"></i> Your Digital Vegetable Shopping Experience
+                    </p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary" style="width: auto; padding: 10px 20px;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Welcome Message -->
+        <div class="welcome-message">
+            <h2><i class="fas fa-user-circle"></i> Welcome back, {{ user.fullname }}!</h2>
+            <p><i class="fas fa-phone"></i> {{ user.phone }} | <i class="fas fa-map-marker-alt"></i> {{ user.address }}</p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash flash-success">
+                        <i class="fas fa-check-circle success-icon"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Bills Section -->
+        <div style="margin-bottom: 40px;">
+            <h2><i class="fas fa-receipt"></i> Your Bills</h2>
+            
+            {% if bills %}
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 15px; background: #e8f5e8; border-radius: 8px;">
+                    <span><strong>Total Bills: {{ bills|length }}</strong></span>
+                    <span><strong>Total Amount: ₹{{ "%.2f"|format(total_amount) }}</strong></span>
+                </div>
+
+                {% for bill in bills %}
+                <div class="bill">
+                    <div class="bill-header">
+                        <div class="bill-date">
+                            <i class="fas fa-calendar-alt"></i>
+                            {{ bill.date.strftime('%d %B %Y, %I:%M %p') }}
+                        </div>
+                        <div class="bill-total">
+                            Total: ₹{{ "%.2f"|format(bill.total) }}
+                        </div>
+                    </div>
+                    
+                    <!-- FIXED: Proper Items Display -->
+                    {% if bill.items %}
+                    <div style="margin: 15px 0;">
+                        <h4><i class="fas fa-shopping-basket"></i> Items Purchased:</h4>
+                        <div style="padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                            <!-- Check if bill.items is a list of dictionaries -->
+                            {% if bill.items is iterable and bill.items is not string %}
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <thead>
+                                        <tr style="background: #e9ecef;">
+                                            <th style="padding: 8px; border: 1px solid #dee2e6; text-align: left;">Item</th>
+                                            <th style="padding: 8px; border: 1px solid #dee2e6; text-align: center;">Quantity</th>
+                                            <th style="padding: 8px; border: 1px solid #dee2e6; text-align: right;">Price/kg</th>
+                                            <th style="padding: 8px; border: 1px solid #dee2e6; text-align: right;">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                       {% for key, value in bill.items() %}
+                                            {% if item is mapping %}
+                                            <tr>
+                                                <td style="padding: 8px; border: 1px solid #dee2e6;"><strong>{{ item.name or item.get('name', 'Unknown') }}</strong></td>
+                                                <td style="padding: 8px; border: 1px solid #dee2e6; text-align: center;">{{ item.qty or item.get('qty', 0) }} kg</td>
+                                                <td style="padding: 8px; border: 1px solid #dee2e6; text-align: right;">₹{{ "%.2f"|format(item.price or item.get('price', 0)) }}</td>
+                                                <td style="padding: 8px; border: 1px solid #dee2e6; text-align: right;">₹{{ "%.2f"|format(item.total or item.get('total', 0)) }}</td>
+                                            </tr>
+                                            {% else %}
+                                            <tr>
+                                                <td colspan="4" style="padding: 8px; border: 1px solid #dee2e6;">{{ item }}</td>
+                                            </tr>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            {% else %}
+                                <!-- Fallback: Display as raw text if not a proper list -->
+                                <div style="padding: 10px; background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 5px; color: #2e7d32;">
+    ✅ Your bill
+</div>
+
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if bill.bill_file %}
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e9ecef;">
+                        <a href="{{ url_for('uploaded_file', filename=bill.bill_file) }}" target="_blank" class="btn" style="width: auto; padding: 8px 15px; display: inline-block;">
+                            <i class="fas fa-file-alt"></i>
+                            View Bill Document
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px; color: #6c757d;">
+                    <i class="fas fa-receipt" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                    <h3>No bills uploaded yet</h3>
+                    <p>Your purchase history will appear here once the shop owner uploads your bills.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Vegetables Price List -->
+        <div>
+            <h2><i class="fas fa-seedling"></i> Current Vegetable Prices</h2>
+            
+            {% if vegetables %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 20px;">
+                {% for veg in vegetables %}
+                <div class="vegetable-item">
+                    <div class="vegetable-info">
+                        <div class="vegetable-name">
+                            <i class="fas fa-carrot"></i>
+                            {{ veg.name }}
+                        </div>
+                        <div class="vegetable-price">
+                            ₹{{ "%.2f"|format(veg.price) }} per kg
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+                <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px; color: #6c757d;">
+                    <i class="fas fa-seedling" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                    <h3>No vegetables listed yet</h3>
+                    <p>Vegetable prices will be updated by the shop owner.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Footer with Logo -->
+        <div class="footer-with-logo">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Sree Venkateswara Vegetables" class="logo-image">
+            <p><i class="fas fa-heart" style="color: #e74c3c;"></i> Thank you for choosing Sree Venkateswara Vegetables!</p>
+            <p><small>For any queries, please visit our shop or contact the owner.</small></p>
+        </div>
+    </div>
+
+    <script>
+        // Logo fallback function
+        function handleLogoError(img) {
+            img.style.display = 'none';
+            const fallback = document.createElement('div');
+            const isSmall = img.classList.contains('logo-small');
+            const size = isSmall ? '60px' : '80px';
+            const fontSize = isSmall ? '8px' : '12px';
+            
+            fallback.style.cssText = `
+                width: ${size}; height: ${size}; 
+                background: linear-gradient(45deg, #4CAF50, #45a049);
+                border-radius: 50%; 
+                display: ${isSmall ? 'inline-flex' : 'flex'}; 
+                align-items: center; justify-content: center;
+                color: white; font-weight: bold; font-size: ${fontSize}; text-align: center;
+                margin: ${isSmall ? '0 15px 0 0' : '0 auto 15px auto'};
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                vertical-align: middle;
+            `;
+            fallback.innerHTML = 'SREE<br>VENKATESWARA<br>VEGETABLES';
+            img.parentNode.insertBefore(fallback, img);
+        }
+
+        // Add error handlers to all logo images
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoImages = document.querySelectorAll('.logo-image, .logo-small');
+            logoImages.forEach(img => {
+                img.onerror = function() { handleLogoError(this); };
+            });
+
+            // Add some interactive features
+            const bills = document.querySelectorAll('.bill');
+            const now = new Date();
+            
+            bills.forEach(bill => {
+                const dateText = bill.querySelector('.bill-date').textContent;
+                if (dateText.includes('Today') || dateText.includes(now.toDateString().split(' ')[1])) {
+                    bill.style.border = '2px solid #4CAF50';
+                    bill.style.boxShadow = '0 0 15px rgba(76, 175, 80, 0.3)';
+                }
+            });
+
+            // Print functionality
+            window.printBill = function(billElement) {
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Bill - Sree Venkateswara Vegetables</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; }
+                            .bill { margin: 20px; }
+                            h1 { color: #4CAF50; text-align: center; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Sree Venkateswara Vegetables</h1>
+                        ${billElement.outerHTML}
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.print();
+            };
+        });
+    </script>
+</body>
+</html>

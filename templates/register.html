@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - Sree Venkateswara Vegetables</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="register-container">
+        <!-- Logo Header -->
+        <div class="logo-header">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Sree Venkateswara Vegetables Logo" class="logo-image">
+        </div>
+        
+        <div class="shop-title shop-title-with-logo">
+            Sree Venkateswara Vegetables
+            <div style="font-size: 0.9rem; color: #666; font-weight: normal;">
+                <i class="fas fa-leaf"></i> Join Our Fresh Vegetable Family <i class="fas fa-leaf"></i>
+            </div>
+        </div>
+        
+        <h2><i class="fas fa-user-plus"></i> Create New Account</h2>
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash flash-error">
+                        <i class="fas fa-exclamation-circle error-icon"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+            <div class="form-group">
+                <input type="text" name="fullname" placeholder="Full Name *" required minlength="2">
+            </div>
+            
+            <div class="form-group">
+                <input type="text" name="phone" placeholder="Phone Number *" required pattern="[0-9]{10}" title="Please enter a valid 10-digit phone number">
+            </div>
+            
+            <div class="form-group">
+                <textarea name="address" placeholder="Complete Address *" required rows="3" style="resize: vertical;"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <input type="text" name="username" placeholder="Username *" required minlength="3" pattern="[a-zA-Z0-9_]+" title="Username can only contain letters, numbers, and underscores">
+            </div>
+            
+            <div class="form-group">
+                <input type="password" name="password" placeholder="Password *" required minlength="6" id="password">
+                <small style="color: #6c757d;">Password must be at least 6 characters long</small>
+            </div>
+            
+            
+            
+            <div class="form-group">
+                <input type="password" name="confirm_password" placeholder="Confirm Password *" required id="confirmPassword">
+                <small id="passwordMatch" style="color: #dc3545; display: none;">Passwords do not match</small>
+            </div>
+            
+            <button type="submit">
+                <i class="fas fa-user-check"></i>
+                Create Account
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{{ url_for('login') }}">
+                <i class="fas fa-arrow-left"></i>
+                Back to Login
+            </a>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px; color: #6c757d; font-size: 0.9em;">
+            <i class="fas fa-shield-alt"></i>
+            Your information is safe and secure with us
+        </div>
+    </div>
+
+    <script>
+        // Logo fallback
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoImg = document.querySelector('.logo-image');
+            if (logoImg) {
+                logoImg.onerror = function() {
+                    this.style.display = 'none';
+                    const fallback = document.createElement('div');
+                    fallback.style.cssText = `
+                        width: 120px; height: 120px; 
+                        background: linear-gradient(45deg, #4CAF50, #45a049);
+                        border-radius: 50%; 
+                        display: flex; align-items: center; justify-content: center;
+                        color: white; font-weight: bold; font-size: 14px; text-align: center;
+                        margin: 0 auto 10px auto;
+                        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                    `;
+                    fallback.innerHTML = 'SREE<br>VENKATESWARA<br>VEGETABLES';
+                    this.parentNode.insertBefore(fallback, this);
+                };
+            }
+
+            const form = document.getElementById('registerForm');
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirmPassword');
+            const passwordMatch = document.getElementById('passwordMatch');
+
+            // Real-time password matching validation
+            function checkPasswordMatch() {
+                if (confirmPassword.value && password.value !== confirmPassword.value) {
+                    passwordMatch.style.display = 'block';
+                    confirmPassword.style.borderColor = '#dc3545';
+                    return false;
+                } else {
+                    passwordMatch.style.display = 'none';
+                    confirmPassword.style.borderColor = '#e1e5e9';
+                    return true;
+                }
+            }
+
+            confirmPassword.addEventListener('input', checkPasswordMatch);
+            password.addEventListener('input', checkPasswordMatch);
+
+            // Phone number formatting
+            const phoneInput = document.querySelector('input[name="phone"]');
+            phoneInput.addEventListener('input', function(e) {
+                // Remove all non-digits
+                let value = e.target.value.replace(/\D/g, '');
+                // Limit to 10 digits
+                if (value.length > 10) {
+                    value = value.slice(0, 10);
+                }
+                e.target.value = value;
+            });
+
+            // Form submission validation
+            form.addEventListener('submit', function(e) {
+                if (!checkPasswordMatch()) {
+                    e.preventDefault();
+                    alert('Please make sure passwords match.');
+                    return;
+                }
+
+                // Additional validation
+                const inputs = form.querySelectorAll('input[required], textarea[required]');
+                let isValid = true;
+                
+                inputs.forEach(input => {
+                    if (!input.value.trim()) {
+                        input.style.borderColor = '#dc3545';
+                        isValid = false;
+                    } else {
+                        input.style.borderColor = '#e1e5e9';
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('Please fill in all required fields.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Bill - Sree Venkateswara Vegetables</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="upload-bill-container">
+        <!-- Header with Logo -->
+        <div class="header-with-logo">
+            <div class="header-title">
+                <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Sree Venkateswara Vegetables" class="logo-small"> 
+                <div>
+                    <h1><i class="fas fa-receipt"></i> Upload Bill</h1>
+                    <p style="margin: 0; color: #6c757d; font-size: 0.9rem;">
+                        Sree Venkateswara Vegetables - Billing System
+                    </p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="{{ url_for('owner_dashboard') }}" class="btn btn-secondary" style="width: auto; padding: 10px 20px;">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Customer Info -->
+        <div class="welcome-message" style="margin-bottom: 30px;">
+            <h2><i class="fas fa-user"></i> Customer: {{ customer.fullname }}</h2>
+            <p><i class="fas fa-phone"></i> {{ customer.phone }} | <i class="fas fa-map-marker-alt"></i> {{ customer.address }}</p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash flash-error">
+                        <i class="fas fa-exclamation-circle error-icon"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" enctype="multipart/form-data" id="billForm">
+            <!-- Vegetables Selection -->
+            <div style="margin-bottom: 30px;">
+                <h3><i class="fas fa-shopping-basket"></i> Select Vegetables & Quantities</h3>
+                
+                {% if vegetables %}
+                <div style="background: #f8f9fa; border-radius: 10px; padding: 20px; margin-top: 15px;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: linear-gradient(45deg, #4CAF50, #45a049); color: white;">
+                                <th style="padding: 15px; text-align: left;">
+                                    <i class="fas fa-seedling"></i> Vegetable
+                                </th>
+                                <th style="padding: 15px; text-align: center;">
+                                    <i class="fas fa-tag"></i> Price (₹/kg)
+                                </th>
+                                <th style="padding: 15px; text-align: center;">
+                                    <i class="fas fa-balance-scale"></i> Quantity (kg)
+                                </th>
+                                <th style="padding: 15px; text-align: center;">
+                                    <i class="fas fa-calculator"></i> Subtotal
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for veg in vegetables %}
+                            <tr style="border-bottom: 1px solid #e9ecef;">
+                                <td style="padding: 15px; font-weight: 600;">
+                                    {{ veg.name }}
+                                </td>
+                                <td style="padding: 15px; text-align: center;">
+                                    ₹{{ "%.2f"|format(veg.price) }}
+                                </td>
+                                <td style="padding: 15px; text-align: center;">
+                                    <input type="number" 
+                                           name="veg_{{ veg.id }}" 
+                                           min="0" 
+                                           step="0.1" 
+                                           value="0" 
+                                           class="quantity-input"
+                                           data-price="{{ veg.price }}"
+                                           style="width: 80px; text-align: center; border: 2px solid #e1e5e9; border-radius: 5px; padding: 8px;">
+                                </td>
+                                <td style="padding: 15px; text-align: center; font-weight: bold; color: #4CAF50;">
+                                    <span class="subtotal">₹0.00</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr style="background: #e8f5e8; font-weight: bold; font-size: 1.2rem;">
+                                <td colspan="3" style="padding: 20px; text-align: right;">
+                                    <i class="fas fa-receipt"></i> Grand Total:
+                                </td>
+                                <td style="padding: 20px; text-align: center; color: #4CAF50;">
+                                    <span id="grandTotal">₹0.00</span>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px; color: #6c757d;">
+                        <i class="fas fa-seedling" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                        <h3>No vegetables available</h3>
+                        <p>Please add vegetables to your inventory first.</p>
+                        <a href="{{ url_for('owner_dashboard') }}" class="btn" style="width: auto; margin-top: 15px;">
+                            <i class="fas fa-plus"></i> Add Vegetables
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- File Upload Section -->
+            <div style="margin-bottom: 30px;">
+                <h3><i class="fas fa-cloud-upload-alt"></i> Upload Bill Document (Optional)</h3>
+                <div class="file-upload" style="margin-top: 15px;">
+                    <input type="file" 
+                           name="bill_file" 
+                           id="bill_file" 
+                           accept=".png,.jpg,.jpeg,.pdf,.txt"
+                           style="border: 2px dashed #4CAF50; background: #f8f9fa; cursor: pointer; padding: 10px; border-radius: 5px; width: 100%;">
+                    <small style="display: block; margin-top: 10px; color: #6c757d;">
+                        <i class="fas fa-info-circle"></i>
+                        Accepted formats: Images (PNG, JPG), PDF, or Text files (Max 16MB)
+                    </small>
+                    <div id="file-preview" style="margin-top: 10px;"></div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <button type="submit" id="uploadBtn" disabled style="min-width: 200px; background: #ccc; cursor: not-allowed; padding: 12px 20px; border: none; border-radius: 5px; color: white;">
+                    <i class="fas fa-upload"></i>
+                    Upload Bill
+                </button>
+                <button type="button" onclick="clearForm()" class="btn-secondary" style="min-width: 150px; padding: 12px 20px; border: none; border-radius: 5px; background: #6c757d; color: white; cursor: pointer;">
+                    <i class="fas fa-eraser"></i>
+                    Clear All
+                </button>
+            </div>
+        </form>
+
+        <!-- Footer with Logo -->
+        <div class="footer-with-logo" style="margin-top: 30px;">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Sree Venkateswara Vegetables" class="logo-image">
+            <p><i class="fas fa-receipt"></i> Professional Billing System</p>
+            <p><small>Sree Venkateswara Vegetables</small></p>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let grandTotal = 0;
+        const quantityInputs = document.querySelectorAll('.quantity-input');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        // Logo fallback function
+        function handleLogoError(img) {
+            img.style.display = 'none';
+            const fallback = document.createElement('div');
+            const isSmall = img.classList.contains('logo-small');
+            const size = isSmall ? '60px' : '80px';
+            const fontSize = isSmall ? '8px' : '12px';
+            
+            fallback.style.cssText = `
+                width: ${size}; height: ${size}; 
+                background: linear-gradient(45deg, #4CAF50, #45a049);
+                border-radius: 50%; 
+                display: ${isSmall ? 'inline-flex' : 'flex'}; 
+                align-items: center; justify-content: center;
+                color: white; font-weight: bold; font-size: ${fontSize}; text-align: center;
+                margin: ${isSmall ? '0 15px 0 0' : '0 auto 15px auto'};
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                vertical-align: middle;
+            `;
+            fallback.innerHTML = 'SREE<br>VENKATESWARA<br>VEGETABLES';
+            img.parentNode.insertBefore(fallback, img);
+        }
+
+        // Function to calculate subtotal for each row
+        function calculateSubtotal(input) {
+            const quantity = parseFloat(input.value) || 0;
+            const price = parseFloat(input.dataset.price);
+            const subtotal = quantity * price;
+            
+            const subtotalElement = input.closest('tr').querySelector('.subtotal');
+            subtotalElement.textContent = `₹${subtotal.toFixed(2)}`;
+            
+            return subtotal;
+        }
+
+        // Function to calculate grand total
+        function calculateGrandTotal() {
+            grandTotal = 0;
+            quantityInputs.forEach(input => {
+                grandTotal += calculateSubtotal(input);
+            });
+            
+            const grandTotalElement = document.getElementById('grandTotal');
+            if (grandTotalElement) {
+                grandTotalElement.textContent = `₹${grandTotal.toFixed(2)}`;
+            }
+
+            // Enable/disable upload button based on items OR file
+            const hasFile = document.getElementById('bill_file').files.length > 0;
+            const hasItems = grandTotal > 0;
+            
+            uploadBtn.disabled = !hasItems && !hasFile;
+
+            if (hasItems || hasFile) {
+                uploadBtn.style.background = 'linear-gradient(45deg, #4CAF50, #45a049)';
+                uploadBtn.style.cursor = 'pointer';
+            } else {
+                uploadBtn.style.background = '#ccc';
+                uploadBtn.style.cursor = 'not-allowed';
+            }
+        }
+
+        // Clear form function
+        function clearForm() {
+            if (confirm('Clear all entered data?')) {
+                document.querySelectorAll('.quantity-input').forEach(input => {
+                    input.value = '0';
+                });
+                document.getElementById('bill_file').value = '';
+                
+                // Remove file preview
+                const filePreview = document.getElementById('file-preview');
+                if (filePreview) {
+                    filePreview.innerHTML = '';
+                }
+                
+                // Recalculate totals
+                calculateGrandTotal();
+            }
+        }
+
+        // DOMContentLoaded event
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing...');
+
+            // Add logo error handlers
+            const logoImages = document.querySelectorAll('.logo-image, .logo-small');
+            logoImages.forEach(img => {
+                img.onerror = function() { handleLogoError(this); };
+            });
+
+            // Add event listeners for quantity inputs
+            quantityInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    console.log('Input changed:', this.value);
+                    calculateGrandTotal();
+                });
+                
+                input.addEventListener('change', function() {
+                    console.log('Input changed (change event):', this.value);
+                    calculateGrandTotal();
+                });
+            });
+
+            // File upload event listener
+            const billFileInput = document.getElementById('bill_file');
+            if (billFileInput) {
+                billFileInput.addEventListener('change', function(e) {
+                    console.log('File selected:', e.target.files);
+                    const file = e.target.files[0];
+                    const filePreview = document.getElementById('file-preview');
+                    
+                    if (file) {
+                        const fileSize = (file.size / 1024 / 1024).toFixed(2); // MB
+                        console.log('File size:', fileSize, 'MB');
+                        
+                        if (fileSize > 16) {
+                            alert('File size must be less than 16MB');
+                            e.target.value = '';
+                            filePreview.innerHTML = '';
+                            calculateGrandTotal();
+                            return;
+                        }
+                        
+                        // Show file preview
+                        filePreview.innerHTML = `
+                            <div style="padding: 10px; background: #e8f5e8; border-radius: 5px; margin-top: 10px;">
+                                <i class="fas fa-file"></i>
+                                <strong>${file.name}</strong> (${fileSize} MB)
+                                <button type="button" onclick="removeFile()" 
+                                        style="float: right; background: #dc3545; color: white; border: none; padding: 2px 8px; border-radius: 3px; cursor: pointer;">
+                                    ×
+                                </button>
+                            </div>
+                        `;
+                    } else {
+                        filePreview.innerHTML = '';
+                    }
+                    calculateGrandTotal();
+                });
+            }
+
+            // Form submission
+            const billForm = document.getElementById('billForm');
+            if (billForm) {
+                billForm.addEventListener('submit', function(e) {
+                    const hasFile = document.getElementById('bill_file').files.length > 0;
+                    const hasItems = grandTotal > 0;
+
+                    if (!hasItems && !hasFile) {
+                        e.preventDefault();
+                        alert('Please add at least one item or upload a bill file!');
+                        return false;
+                    }
+
+                    // Confirm submission
+                    let confirmMessage = 'Upload bill';
+                    if (hasItems) {
+                        confirmMessage += ` for ₹${grandTotal.toFixed(2)}`;
+                    }
+                    if (hasFile) {
+                        confirmMessage += hasItems ? ' with attached file' : ' with attached file only';
+                    }
+                    confirmMessage += '?';
+
+                    if (!confirm(confirmMessage)) {
+                        e.preventDefault();
+                        return false;
+                    }
+
+                    // Show loading state
+                    uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+                    uploadBtn.disabled = true;
+                });
+            }
+
+            // Initial calculation
+            calculateGrandTotal();
+            console.log('Initialization complete');
+        });
+
+        // Remove file function (called from HTML)
+        function removeFile() {
+            document.getElementById('bill_file').value = '';
+            document.getElementById('file-preview').innerHTML = '';
+            calculateGrandTotal();
+        }
+    </script>
+</body>
+</html>

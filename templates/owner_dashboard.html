@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Portal - Sree Venkateswara Vegetables</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="owner-dashboard">
+        <!-- Header with Logo -->
+        <div class="header-with-logo">
+            <div class="header-title">
+                <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Sree Venkateswara Vegetables" class="logo-small">
+                <div>
+                    <h1><i class="fas fa-crown"></i> Owner Portal</h1>
+                    <p style="margin: 0; color: #6c757d; font-size: 0.9rem;">
+                        Sree Venkateswara Vegetables Management System
+                    </p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary" style="width: auto; padding: 10px 20px;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash flash-success">
+                        <i class="fas fa-check-circle success-icon"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Statistics -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <span class="stat-number">{{ total_customers }}</span>
+                <span class="stat-label">Total Customers</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ total_bills }}</span>
+                <span class="stat-label">Bills Uploaded</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">₹{{ "%.0f"|format(total_revenue) }}</span>
+                <span class="stat-label">Total Revenue</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ vegetables|length }}</span>
+                <span class="stat-label">Vegetables Listed</span>
+            </div>
+        </div>
+
+        <!-- Customers Section -->
+        <div style="margin-bottom: 40px;">
+            <h2><i class="fas fa-users"></i> Customer Management</h2>
+            
+            {% if customers %}
+            <div class="customer-list">
+                {% for customer in customers %}
+                <div class="customer-item">
+                    <div class="customer-info">
+                        <div class="customer-name">
+                            <i class="fas fa-user-circle"></i>
+                            {{ customer.fullname }}
+                        </div>
+                        <div class="customer-details">
+                            <i class="fas fa-at"></i> {{ customer.username }} | 
+                            <i class="fas fa-phone"></i> {{ customer.phone }} | 
+                            <i class="fas fa-map-marker-alt"></i> {{ customer.address }}
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <a href="{{ url_for('upload_bill', customer_id=customer.id) }}" class="btn" style="width: auto; padding: 8px 15px;">
+                            <i class="fas fa-plus-circle"></i>
+                            Upload Bill
+                        </a>
+                        <a href="{{ url_for('view_customer_bills', customer_id=customer.id) }}" class="btn btn-secondary" style="width: auto; padding: 8px 15px;">
+                            <i class="fas fa-eye"></i>
+                            View Bills
+                        </a>
+                        <form method="POST" action="{{ url_for('delete_customer', user_id=customer.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete customer {{ customer.fullname }}? This will also delete all their bills.')">
+                            <button type="submit" class="btn btn-danger" style="width: auto; padding: 8px 15px;">
+                                <i class="fas fa-trash"></i>
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+                <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px; color: #6c757d;">
+                    <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                    <h3>No customers registered yet</h3>
+                    <p>Customers will appear here after they create accounts.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Vegetable Management Section -->
+        <div>
+            <h2><i class="fas fa-seedling"></i> Vegetable Price Management</h2>
+            
+            <!-- Add/Update Vegetable Form -->
+            <div style="background: #f8f9fa; padding: 25px; border-radius: 10px; margin-bottom: 25px;">
+                <h3><i class="fas fa-edit"></i> Add or Update Vegetable</h3>
+                <form method="POST" action="{{ url_for('owner_vegs') }}" style="display: flex; gap: 15px; align-items: end; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Vegetable Name:</label>
+                        <input type="text" name="name" placeholder="Enter vegetable name" required style="width: 100%;">
+                    </div>
+                    <div style="flex: 1; min-width: 150px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Price (₹/kg):</label>
+                        <input type="number" step="0.01" min="0" name="price" placeholder="0.00" required style="width: 100%;">
+                    </div>
+                    <div>
+                        <button type="submit" style="width: auto; padding: 12px 20px;">
+                            <i class="fas fa-save"></i>
+                            Add/Update
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Current Vegetable List -->
+            {% if vegetables %}
+            <div class="vegetable-list">
+                {% for veg in vegetables %}
+                <div class="vegetable-item">
+                    <div class="vegetable-info">
+                        <div class="vegetable-name">
+                            <i class="fas fa-carrot"></i>
+                            {{ veg.name }}
+                        </div>
+                        <div class="vegetable-price">
+                            ₹{{ "%.2f"|format(veg.price) }} per kg
+                        </div>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('delete_vegetable', veg_id=veg.id) }}" 
+                           class="btn btn-danger" 
+                           style="width: auto; padding: 8px 15px;"
+                           onclick="return confirm('Are you sure you want to delete {{ veg.name }}?')">
+                            <i class="fas fa-trash"></i>
+                            Delete
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+                <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px; color: #6c757d;">
+                    <i class="fas fa-seedling" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                    <h3>No vegetables added yet</h3>
+                    <p>Add vegetables and their prices using the form above.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Footer with Logo -->
+        <div class="footer-with-logo">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Sree Venkateswara Vegetables" class="logo-image">
+            <p><i class="fas fa-store"></i> Sree Venkateswara Vegetables - Owner Portal</p>
+            <p><small>Manage your customers and vegetable prices efficiently</small></p>
+        </div>
+    </div>
+
+    <script>
+        // Logo fallback function
+        function handleLogoError(img) {
+            img.style.display = 'none';
+            const fallback = document.createElement('div');
+            const isSmall = img.classList.contains('logo-small');
+            const size = isSmall ? '60px' : '80px';
+            const fontSize = isSmall ? '8px' : '12px';
+            
+            fallback.style.cssText = `
+                width: ${size}; height: ${size}; 
+                background: linear-gradient(45deg, #4CAF50, #45a049);
+                border-radius: 50%; 
+                display: ${isSmall ? 'inline-flex' : 'flex'}; 
+                align-items: center; justify-content: center;
+                color: white; font-weight: bold; font-size: ${fontSize}; text-align: center;
+                margin: ${isSmall ? '0 15px 0 0' : '0 auto 15px auto'};
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                vertical-align: middle;
+            `;
+            fallback.innerHTML = 'SREE<br>VENKATESWARA<br>VEGETABLES';
+            img.parentNode.insertBefore(fallback, img);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add logo error handlers
+            const logoImages = document.querySelectorAll('.logo-image, .logo-small');
+            logoImages.forEach(img => {
+                img.onerror = function() { handleLogoError(this); };
+            });
+
+            // Auto-capitalize vegetable names
+            const nameInput = document.querySelector('input[name="name"]');
+            nameInput.addEventListener('input', function(e) {
+                e.target.value = e.target.value.replace(/\b\w/g, l => l.toUpperCase());
+            });
+
+            // Format price input
+            const priceInput = document.querySelector('input[name="price"]');
+            priceInput.addEventListener('input', function(e) {
+                if (e.target.value < 0) {
+                    e.target.value = 0;
+                }
+            });
+
+            // Search functionality
+            const searchInput = document.createElement('input');
+            searchInput.type = 'text';
+            searchInput.placeholder = 'Search customers...';
+            searchInput.style.cssText = `
+                width: 100%; margin-bottom: 20px; padding: 12px; border-radius: 8px; 
+                border: 2px solid #e1e5e9; font-size: 16px;
+            `;
+
+            const customersSection = document.querySelector('.customer-list');
+            if (customersSection) {
+                customersSection.parentNode.insertBefore(searchInput, customersSection);
+
+                searchInput.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase();
+                    const customers = customersSection.querySelectorAll('.customer-item');
+                    
+                    customers.forEach(customer => {
+                        const customerText = customer.textContent.toLowerCase();
+                        if (customerText.includes(searchTerm)) {
+                            customer.style.display = 'flex';
+                        } else {
+                            customer.style.display = 'none';
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
