@@ -60,7 +60,11 @@
                     <div class="bill-header">
                         <div class="bill-date">
                             <i class="fas fa-calendar-alt"></i>
-                            {{ bill.date.strftime('%d %B %Y, %I:%M %p') }}
+                            {% if bill.date.strftime is defined %}
+                                {{ bill.date.strftime('%d %B %Y, %I:%M %p') }}
+                            {% else %}
+                                {{ bill.date }}
+                            {% endif %}
                         </div>
                         <div class="bill-total">
                             Total: ₹{{ "%.2f"|format(bill.total) }}
@@ -72,8 +76,13 @@
                     <div style="margin: 15px 0;">
                         <h4><i class="fas fa-shopping-basket"></i> Items Purchased:</h4>
                         <div style="padding: 10px; background: #f8f9fa; border-radius: 5px;">
-                            <!-- Check if bill.items is a list of dictionaries -->
-                            {% if bill.items is iterable and bill.items is not string %}
+                            <!-- Check if bill.items is a string (JSON) -->
+                            {% if bill.items is string %}
+                                <div style="padding: 10px; background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 5px; color: #2e7d32;">
+                                    {{ bill.items }}
+                                </div>
+                            {% elif bill.items_list %}
+                                <!-- Use items_list if available -->
                                 <table style="width: 100%; border-collapse: collapse;">
                                     <thead>
                                         <tr style="background: #e9ecef;">
@@ -84,28 +93,43 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                       {% for key, value in bill.items() %}
-                                            {% if item is mapping %}
-                                            <tr>
-                                                <td style="padding: 8px; border: 1px solid #dee2e6;"><strong>{{ item.name or item.get('name', 'Unknown') }}</strong></td>
-                                                <td style="padding: 8px; border: 1px solid #dee2e6; text-align: center;">{{ item.qty or item.get('qty', 0) }} kg</td>
-                                                <td style="padding: 8px; border: 1px solid #dee2e6; text-align: right;">₹{{ "%.2f"|format(item.price or item.get('price', 0)) }}</td>
-                                                <td style="padding: 8px; border: 1px solid #dee2e6; text-align: right;">₹{{ "%.2f"|format(item.total or item.get('total', 0)) }}</td>
-                                            </tr>
-                                            {% else %}
-                                            <tr>
-                                                <td colspan="4" style="padding: 8px; border: 1px solid #dee2e6;">{{ item }}</td>
-                                            </tr>
-                                            {% endif %}
+                                        {% for item in bill.items_list %}
+                                        <tr>
+                                            <td style="padding: 8px; border: 1px solid #dee2e6;"><strong>{{ item.name }}</strong></td>
+                                            <td style="padding: 8px; border: 1px solid #dee2e6; text-align: center;">{{ item.qty }} kg</td>
+                                            <td style="padding: 8px; border: 1px solid #dee2e6; text-align: right;">₹{{ "%.2f"|format(item.price) }}</td>
+                                            <td style="padding: 8px; border: 1px solid #dee2e6; text-align: right;">₹{{ "%.2f"|format(item.price * item.qty) }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            {% elif bill.items is iterable and bill.items is not string %}
+                                <!-- Handle if items is a list/dict -->
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <thead>
+                                        <tr style="background: #e9ecef;">
+                                            <th style="padding: 8px; border: 1px solid #dee2e6; text-align: left;">Item</th>
+                                            <th style="padding: 8px; border: 1px solid #dee2e6; text-align: center;">Quantity</th>
+                                            <th style="padding: 8px; border: 1px solid #dee2e6; text-align: right;">Price/kg</th>
+                                            <th style="padding: 8px; border: 1px solid #dee2e6; text-align: right;">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in bill.items %}
+                                        <tr>
+                                            <td style="padding: 8px; border: 1px solid #dee2e6;"><strong>{{ item.name if item.name else 'Unknown' }}</strong></td>
+                                            <td style="padding: 8px; border: 1px solid #dee2e6; text-align: center;">{{ item.qty if item.qty else '0' }} kg</td>
+                                            <td style="padding: 8px; border: 1px solid #dee2e6; text-align: right;">₹{{ "%.2f"|format(item.price if item.price else 0) }}</td>
+                                            <td style="padding: 8px; border: 1px solid #dee2e6; text-align: right;">₹{{ "%.2f"|format((item.price * item.qty) if (item.price and item.qty) else 0) }}</td>
+                                        </tr>
                                         {% endfor %}
                                     </tbody>
                                 </table>
                             {% else %}
-                                <!-- Fallback: Display as raw text if not a proper list -->
+                                <!-- Fallback: Display raw items data -->
                                 <div style="padding: 10px; background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 5px; color: #2e7d32;">
-    ✅ Your bill
-</div>
-
+                                    Bill items: {{ bill.items }}
+                                </div>
                             {% endif %}
                         </div>
                     </div>

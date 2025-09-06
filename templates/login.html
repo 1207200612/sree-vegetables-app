@@ -33,6 +33,14 @@
             {% endif %}
         {% endwith %}
 
+        <!-- Error message for Supabase integration -->
+        {% if error %}
+        <div class="flash flash-error">
+            <i class="fas fa-exclamation-circle error-icon"></i>
+            {{ error }}
+        </div>
+        {% endif %}
+
         <!-- Customer Login Form -->
         <h2><i class="fas fa-user"></i> Customer Login</h2>
         <form method="POST" action="{{ url_for('login') }}">
@@ -79,6 +87,45 @@
                 Owner Login
             </button>
         </form>
+
+        <!-- Optional: Supabase Authentication Section (if you want to add email-based auth) -->
+        <div style="display: none;" id="supabase-auth-section">
+            <div class="owner-portal-separator">
+                <span>Alternative Login</span>
+            </div>
+            
+            <h3><i class="fas fa-envelope"></i> Email Login</h3>
+            <form method="POST" action="{{ url_for('login') }}" id="email-login-form">
+                <input type="hidden" name="login_type" value="email">
+                <div class="form-group">
+                    <input type="email" name="email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" name="password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn-secondary">
+                    <i class="fas fa-at"></i>
+                    Login with Email
+                </button>
+            </form>
+            
+            <div class="login-links">
+                <a href="{{ url_for('register') }}">Sign up</a>
+
+
+                    <i class="fas fa-user-plus"></i>
+                    Sign up with Email
+                </a>
+            </div>
+        </div>
+
+        <!-- Toggle for alternative login -->
+        <div class="login-links" style="margin-top: 20px;">
+            <a href="#" onclick="toggleEmailAuth()" id="toggle-email-auth">
+                <i class="fas fa-exchange-alt"></i>
+                Show Email Login Option
+            </a>
+        </div>
     </div>
 
     <script>
@@ -125,6 +172,31 @@
                     this.parentNode.insertBefore(fallback, this);
                 };
             }
+        });
+
+        // Toggle email authentication section
+        function toggleEmailAuth() {
+            const emailSection = document.getElementById('supabase-auth-section');
+            const toggleLink = document.getElementById('toggle-email-auth');
+            
+            if (emailSection.style.display === 'none') {
+                emailSection.style.display = 'block';
+                toggleLink.innerHTML = '<i class="fas fa-exchange-alt"></i> Hide Email Login Option';
+            } else {
+                emailSection.style.display = 'none';
+                toggleLink.innerHTML = '<i class="fas fa-exchange-alt"></i> Show Email Login Option';
+            }
+        }
+
+        // Supabase connection status indicator (optional)
+        function checkSupabaseConnection() {
+            // This would be implemented if you want to show connection status
+            console.log('Supabase integration ready');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSupabaseConnection();
         });
     </script>
 </body>
