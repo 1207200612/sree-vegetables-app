@@ -740,6 +740,12 @@ if __name__ == '__main__':
     create_tables()
     init_supabase_data()
     
+    # Railway configuration
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=False)
+    create_tables()
+    init_supabase_data()
+    
     # For production deployment
     port = int(os.environ.get('PORT', 5000))
     debug_mode = os.environ.get('FLASK_ENV') != 'production'
